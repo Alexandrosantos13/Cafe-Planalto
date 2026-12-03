@@ -4,7 +4,7 @@
 **Projeto e Administração de Redes**
 **Bacharelado em Sistemas de Informação · IFBA · Vitória da Conquista**
 
-Dupla: [nome do integrante 1] e [nome do integrante 2]
+Dupla: Alexandro Costa Santos, Nickolas Gabriel Aquino Miranda
 
 **Resumo**
 O laboratório representa uma torrefação com uma matriz que hospeda a loja e uma filial que compra pela WAN. A arquitetura permite distinguir indisponibilidade da rede, falhas de dependências e degradação da API. A dupla observa o mesmo ambiente com Zabbix e Prometheus + Grafana.
