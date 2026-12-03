@@ -1,0 +1,30 @@
+:root {color:#242921;background:#f5f2eb;font:16px/1.55 system-ui,sans-serif;--green:#183b30;--line:#ddd9ce}
+* {box-sizing:border-box}
+body {margin:0}
+header {display:flex;align-items:center;gap:clamp(.6rem,3vw,2rem);padding:1.25rem max(5vw,1rem);background:#fbf9f4}
+a {color:inherit}
+.brand {font:700 clamp(1.25rem,4vw,1.8rem) Georgia,serif;margin-right:auto;text-decoration:none}
+.nav {text-decoration:none;font-weight:650;font-size:.9rem}
+#count {background:#e2e9db;padding:.1rem .4rem;border-radius:.4rem}
+.hero {min-height:390px;padding:clamp(2rem,6vw,5rem) max(5vw,1rem);background:linear-gradient(90deg,#132c24 18%,#132c24e0 44%,#132c2440),url('/coffee.webp') center right/cover;color:#fffaf0}
+.hero h1 {font:500 clamp(2.7rem,7vw,5.4rem)/1.02 Georgia,serif;margin:.65rem 0 1rem}
+.hero p {max-width:29rem}
+.origin {color:#ebc38a;letter-spacing:.12em;font-size:.875rem;font-weight:700}
+button,.button {display:inline-block;text-decoration:none;border:0;border-radius:.4rem;padding:.65rem 1rem;background:var(--green);color:white;font:inherit;font-weight:650;cursor:pointer}
+.hero .button {background:#f3d3a1;color:#26362a;margin-top:.65rem}
+button:disabled {opacity:.55;cursor:default}
+:focus-visible {outline:3px solid #b27121;outline-offset:3px}
+.layout {width:min(1200px,90vw);margin:3rem auto;display:grid;grid-template-columns:2fr 1fr;gap:2rem;align-items:start}
+h2 {font:600 1.85rem Georgia,serif;margin:0 0 1.1rem}
+article,aside {background:#fffdf8;border:1px solid var(--line);border-radius:.7rem;padding:1.15rem}
+article {margin-bottom:.75rem;display:flex;justify-content:space-between;gap:1rem;align-items:center}
+article h3,article p {margin:.15rem 0}
+article p,.note {color:#535b50}
+article .actions {display:grid;gap:.4rem;text-align:right;flex-shrink:0}
+.total,.line {display:flex;justify-content:space-between;gap:.65rem;align-items:center;padding:.65rem 0;border-top:1px solid var(--line)}
+.line button {padding:.2rem .65rem}
+#checkout {width:100%}
+.note {font-size:.875rem}
+footer {padding:1.5rem 5vw;border-top:1px solid var(--line)}
+@media(max-width:750px){.layout {grid-template-columns:1fr}.hero {min-height:0}}
+@media(max-width:370px){article {align-items:start;flex-direction:column}.nav {font-size:.8rem}}

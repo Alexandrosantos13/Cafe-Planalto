@@ -1,0 +1,311 @@
+{
+  "name": "cafeplanalto",
+  "mgmt": {
+    "network": "cp-mgmt",
+    "ipv4-subnet": "172.30.0.0/24"
+  },
+  "topology": {
+    "nodes": {
+      "cp-servicos": {
+        "kind": "bridge"
+      },
+      "cp-gerencia": {
+        "kind": "bridge"
+      },
+      "cp-filial": {
+        "kind": "bridge"
+      },
+      "r-matriz": {
+        "kind": "linux",
+        "image": "cafeplanalto/router:local",
+        "sysctls": {
+          "net.ipv4.ip_forward": "1"
+        }
+      },
+      "r-filial": {
+        "kind": "linux",
+        "image": "cafeplanalto/router:local",
+        "sysctls": {
+          "net.ipv4.ip_forward": "1"
+        }
+      },
+      "dns": {
+        "kind": "linux",
+        "image": "coredns/coredns:1.12.1",
+        "cmd": "-conf /Corefile",
+        "binds": [
+          "../lab/Corefile:/Corefile:ro",
+          "../lab/cafeplanalto.zone:/etc/cafeplanalto.zone:ro"
+        ]
+      },
+      "web": {
+        "kind": "linux",
+        "image": "nginx:1.28-alpine",
+        "ports": [
+          "127.0.0.1:8080:80"
+        ],
+        "binds": [
+          "../web:/usr/share/nginx/html:ro",
+          "../web/default.conf:/etc/nginx/conf.d/default.conf:ro"
+        ]
+      },
+      "api": {
+        "kind": "linux",
+        "image": "cafeplanalto/api:local"
+      },
+      "db": {
+        "kind": "linux",
+        "image": "postgres:16-alpine",
+        "env": {
+          "POSTGRES_USER": "loja",
+          "POSTGRES_PASSWORD": "loja",
+          "POSTGRES_DB": "loja"
+        },
+        "binds": [
+          "../lab/store.sql:/docker-entrypoint-initdb.d/store.sql:ro"
+        ]
+      },
+      "zabbix-db": {
+        "kind": "linux",
+        "image": "postgres:16-alpine",
+        "env": {
+          "POSTGRES_USER": "zabbix",
+          "POSTGRES_PASSWORD": "zabbix",
+          "POSTGRES_DB": "zabbix"
+        }
+      },
+      "zabbix-server": {
+        "kind": "linux",
+        "image": "zabbix/zabbix-server-pgsql:alpine-8.0-latest",
+        "env": {
+          "DB_SERVER_HOST": "172.20.99.12",
+          "POSTGRES_USER": "zabbix",
+          "POSTGRES_PASSWORD": "zabbix",
+          "POSTGRES_DB": "zabbix",
+          "ZBX_CACHESIZE": "64M",
+          "ZBX_TIMEOUT": "5",
+          "ZBX_STARTPINGERS": "3"
+        }
+      },
+      "zabbix-web": {
+        "kind": "linux",
+        "image": "zabbix/zabbix-web-nginx-pgsql:alpine-8.0-latest",
+        "ports": [
+          "127.0.0.1:8081:8080"
+        ],
+        "env": {
+          "DB_SERVER_HOST": "172.20.99.12",
+          "POSTGRES_USER": "zabbix",
+          "POSTGRES_PASSWORD": "zabbix",
+          "POSTGRES_DB": "zabbix",
+          "ZBX_SERVER_HOST": "172.20.99.10",
+          "PHP_TZ": "America/Sao_Paulo"
+        }
+      },
+      "prometheus": {
+        "kind": "linux",
+        "image": "prom/prometheus:v3.5.0",
+        "ports": [
+          "127.0.0.1:9090:9090"
+        ],
+        "binds": [
+          "../obs/prometheus.yml:/etc/prometheus/prometheus.yml:ro",
+          "../obs/rules.yml:/etc/prometheus/rules.yml:ro"
+        ],
+        "cmd": "--config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --storage.tsdb.retention.time=7d"
+      },
+      "alertmanager": {
+        "kind": "linux",
+        "image": "prom/alertmanager:v0.28.1",
+        "ports": [
+          "127.0.0.1:9093:9093"
+        ],
+        "binds": [
+          "../.runtime/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"
+        ],
+        "cmd": "--config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager"
+      },
+      "grafana": {
+        "kind": "linux",
+        "image": "grafana/grafana:12.1.0",
+        "ports": [
+          "127.0.0.1:3000:3000"
+        ],
+        "binds": [
+          "../obs/grafana/provisioning:/etc/grafana/provisioning:ro",
+          "../obs/grafana/dashboards:/var/lib/grafana/dashboards:ro"
+        ],
+        "env": {
+          "GF_AUTH_ANONYMOUS_ENABLED": "true",
+          "GF_AUTH_ANONYMOUS_ORG_ROLE": "Viewer"
+        }
+      },
+      "loki": {
+        "kind": "linux",
+        "image": "grafana/loki:3.5.3",
+        "binds": [
+          "../obs/loki.yml:/etc/loki/config.yaml:ro"
+        ],
+        "cmd": "-config.file=/etc/loki/config.yaml"
+      },
+      "alloy": {
+        "kind": "linux",
+        "image": "grafana/alloy:v1.10.0",
+        "binds": [
+          "../obs/config.alloy:/etc/alloy/config.alloy:ro",
+          "/var/run/docker.sock:/var/run/docker.sock:ro"
+        ],
+        "cmd": "run /etc/alloy/config.alloy --storage.path=/tmp/alloy"
+      },
+      "cadvisor": {
+        "kind": "linux",
+        "image": "gcr.io/cadvisor/cadvisor:v0.52.1",
+        "binds": [
+          "/:/rootfs:ro",
+          "/var/run:/var/run:ro",
+          "/sys:/sys:ro",
+          "/var/lib/docker:/var/lib/docker:ro"
+        ],
+        "cmd": "--docker_only=true --housekeeping_interval=15s"
+      },
+      "cliente-carga": {
+        "kind": "linux",
+        "image": "cafeplanalto/client:local",
+        "dns": {
+          "servers": [
+            "172.20.10.10"
+          ]
+        }
+      },
+      "sonda": {
+        "kind": "linux",
+        "image": "prom/blackbox-exporter:v0.27.0",
+        "binds": [
+          "../obs/blackbox.yml:/etc/blackbox_exporter/config.yml:ro"
+        ],
+        "cmd": "--config.file=/etc/blackbox_exporter/config.yml",
+        "dns": {
+          "servers": [
+            "172.20.10.10"
+          ]
+        }
+      }
+    },
+    "links": [
+      {
+        "endpoints": [
+          "r-matriz:eth1",
+          "r-filial:eth1"
+        ]
+      },
+      {
+        "endpoints": [
+          "r-matriz:eth2",
+          "cp-servicos:cp10r"
+        ]
+      },
+      {
+        "endpoints": [
+          "r-matriz:eth3",
+          "cp-gerencia:cp99r"
+        ]
+      },
+      {
+        "endpoints": [
+          "r-filial:eth2",
+          "cp-filial:cp20r"
+        ]
+      },
+      {
+        "endpoints": [
+          "dns:eth1",
+          "cp-servicos:cp10n10"
+        ]
+      },
+      {
+        "endpoints": [
+          "web:eth1",
+          "cp-servicos:cp10n20"
+        ]
+      },
+      {
+        "endpoints": [
+          "api:eth1",
+          "cp-servicos:cp10n21"
+        ]
+      },
+      {
+        "endpoints": [
+          "db:eth1",
+          "cp-servicos:cp10n22"
+        ]
+      },
+      {
+        "endpoints": [
+          "zabbix-db:eth1",
+          "cp-gerencia:cp99n12"
+        ]
+      },
+      {
+        "endpoints": [
+          "zabbix-server:eth1",
+          "cp-gerencia:cp99n10"
+        ]
+      },
+      {
+        "endpoints": [
+          "zabbix-web:eth1",
+          "cp-gerencia:cp99n11"
+        ]
+      },
+      {
+        "endpoints": [
+          "prometheus:eth1",
+          "cp-gerencia:cp99n20"
+        ]
+      },
+      {
+        "endpoints": [
+          "alertmanager:eth1",
+          "cp-gerencia:cp99n21"
+        ]
+      },
+      {
+        "endpoints": [
+          "grafana:eth1",
+          "cp-gerencia:cp99n22"
+        ]
+      },
+      {
+        "endpoints": [
+          "loki:eth1",
+          "cp-gerencia:cp99n23"
+        ]
+      },
+      {
+        "endpoints": [
+          "alloy:eth1",
+          "cp-gerencia:cp99n24"
+        ]
+      },
+      {
+        "endpoints": [
+          "cadvisor:eth1",
+          "cp-gerencia:cp99n25"
+        ]
+      },
+      {
+        "endpoints": [
+          "cliente-carga:eth1",
+          "cp-filial:cp20n20"
+        ]
+      },
+      {
+        "endpoints": [
+          "sonda:eth1",
+          "cp-filial:cp20n30"
+        ]
+      }
+    ]
+  }
+}

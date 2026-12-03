@@ -1,0 +1,49 @@
+{
+  "zabbix_export": {
+    "version": "8.0",
+    "template_groups": [
+      {
+        "uuid": "2d1bdfe1e8774e8d8fb567eb7bec6439",
+        "name": "Templates/Cafe Planalto"
+      }
+    ],
+    "templates": [
+      {
+        "uuid": "6b9ec98b81b94527a84d0b9f1b92cfb6",
+        "template": "Cafe Planalto ICMP",
+        "name": "Cafe Planalto ICMP",
+        "groups": [
+          {
+            "name": "Templates/Cafe Planalto"
+          }
+        ],
+        "items": [
+          {
+            "uuid": "05c75b02bbb74a6d9c8fcc09fd6f0f5b",
+            "name": "Disponibilidade ICMP",
+            "type": "SIMPLE",
+            "key": "icmpping",
+            "delay": "15s",
+            "value_type": "UNSIGNED"
+          },
+          {
+            "uuid": "2846dec279f64c548ed31441767f09d2",
+            "name": "Perda ICMP",
+            "type": "SIMPLE",
+            "key": "icmppingloss",
+            "delay": "15s",
+            "value_type": "FLOAT"
+          },
+          {
+            "uuid": "031b4a7b2e844d708fbd4677c68a3366",
+            "name": "Latência ICMP",
+            "type": "SIMPLE",
+            "key": "icmppingsec",
+            "delay": "15s",
+            "value_type": "FLOAT"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+cafeplanalto.lab:53 {
+    errors
+    file /etc/cafeplanalto.zone
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Café Planalto | Cafés especiais</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/store.js" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="/">Café Planalto</a><a class="nav" href="#catalogo">Catálogo</a><a class="nav" href="#pedido">Meu pedido <span id="count">0</span></a></header>
+  <main>
+    <section class="hero"><div><p class="origin">VITÓRIA DA CONQUISTA · BAHIA</p><h1>Cafés especiais<br>do Sudoeste</h1><p>Escolha seu café em grãos e monte seu pedido.</p><a class="button" href="#catalogo">Ver cafés</a></div></section>
+    <div class="layout">
+      <section id="catalogo" aria-labelledby="catalog-title"><h2 id="catalog-title">Nossos cafés</h2><p id="catalog-status" role="status">Carregando catálogo…</p><div id="products"></div></section>
+      <aside id="pedido" aria-labelledby="cart-title"><h2 id="cart-title">Meu pedido</h2><div id="lines"></div><div class="total"><span>Total</span><strong id="total">R$ 0,00</strong></div><button id="checkout" disabled>Confirmar pedido</button><p id="feedback" role="status"></p><p class="note">Loja de demonstração. A confirmação não gera cobrança.</p></aside>
+    </div>
+  </main>
+  <footer>Café Planalto · Vitória da Conquista, BA</footer>
+</body>
+</html>

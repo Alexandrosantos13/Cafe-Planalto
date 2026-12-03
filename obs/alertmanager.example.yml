@@ -1,0 +1,12 @@
+route:
+  receiver: laboratorio
+  group_by: [alertname, severity]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+receivers:
+  - name: laboratorio
+    telegram_configs:
+      - bot_token_file: /tmp/cafeplanalto-token
+        chat_id: 0
+        send_resolved: true

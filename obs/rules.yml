@@ -1,0 +1,51 @@
+groups:
+  - name: loja
+    rules:
+      - record: loja:filial_http_ok
+        expr: probe_success{job="sondas",teste="loja"} or (0 * up{job="sondas",teste="loja"})
+      - record: loja:filial_http_rapido
+        expr: (probe_duration_seconds{job="sondas",teste="loja"} < bool 0.3) * probe_success{job="sondas",teste="loja"} or (0 * up{job="sondas",teste="loja"})
+      - record: loja:api_p95
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{rota=~"/produtos|/pedidos"}[2m])))
+      - alert: LojaInacessivelPelaFilial
+        expr: loja:filial_http_ok == 0
+        for: 20s
+        labels: {severity: critical}
+        annotations:
+          summary: Loja inacessível a partir da filial
+          description: Consulte DNS, WAN e saúde do banco.
+      - alert: SondaFilialInacessivel
+        expr: up{job="sonda"} == 0
+        for: 20s
+        labels: {severity: critical}
+        annotations:
+          summary: Prometheus perdeu comunicação com a filial
+          description: Compare estado das interfaces e rotas estáticas no Zabbix.
+      - alert: ApiLenta
+        expr: loja:api_p95 > 0.3
+        for: 20s
+        labels: {severity: warning}
+        annotations:
+          summary: p95 da API acima de 300 ms
+          description: Compare latência por rota, logs e conexões do banco.
+      - alert: ApiComErros
+        expr: sum(rate(http_requests_total{rota=~"/produtos|/pedidos",status=~"5.."}[1m])) / sum(rate(http_requests_total{rota=~"/produtos|/pedidos"}[1m])) > 0.05
+        for: 20s
+        labels: {severity: critical}
+        annotations:
+          summary: Mais de 5% das requisições da loja retornaram 5xx
+          description: Abra os logs da API no intervalo do painel RED.
+      - alert: BancoIndisponivel
+        expr: pg_up == 0 or up{job="postgres"} == 0
+        for: 20s
+        labels: {severity: critical}
+        annotations:
+          summary: Banco da loja indisponível
+          description: Verifique o PostgreSQL e a rota até a rede de serviços.
+      - alert: DnsIndisponivel
+        expr: probe_success{teste="dns"} == 0
+        for: 20s
+        labels: {severity: warning}
+        annotations:
+          summary: Resolução da loja falhou na filial
+          description: Consulte a sonda DNS e o CoreDNS.

@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: Café Planalto
+    folder: Café Planalto
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

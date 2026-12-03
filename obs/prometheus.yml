@@ -1,0 +1,62 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+rule_files: [/etc/prometheus/rules.yml]
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['172.20.99.21:9093']
+scrape_configs:
+  - job_name: api
+    static_configs:
+      - targets: ['172.20.10.21:8000']
+  - job_name: postgres
+    static_configs:
+      - targets: ['172.20.10.22:9187']
+  - job_name: nginx
+    static_configs:
+      - targets: ['172.20.10.20:9113']
+  - job_name: cadvisor
+    static_configs:
+      - targets: ['172.20.99.25:8080']
+  - job_name: node
+    static_configs:
+      - targets:
+          - '172.20.10.10:9100'
+          - '172.20.10.20:9100'
+          - '172.20.10.21:9100'
+          - '172.20.10.22:9100'
+          - '172.20.99.1:9100'
+          - '172.20.99.10:9100'
+          - '172.20.99.11:9100'
+          - '172.20.99.12:9100'
+          - '172.20.99.20:9100'
+          - '172.20.99.21:9100'
+          - '172.20.99.22:9100'
+          - '172.20.99.23:9100'
+          - '172.20.99.24:9100'
+          - '172.20.99.25:9100'
+          - '172.20.20.1:9100'
+          - '172.20.20.20:9100'
+          - '172.20.20.30:9100'
+  - job_name: sonda
+    static_configs:
+      - targets: ['172.20.20.30:9115']
+  - job_name: sondas
+    metrics_path: /probe
+    static_configs:
+      - targets: ['http://loja.cafeplanalto.lab/produtos']
+        labels: {modulo: http, teste: loja}
+      - targets: ['172.20.10.10:53']
+        labels: {modulo: dns, teste: dns}
+      - targets: ['172.20.10.1', '172.20.20.1']
+        labels: {modulo: icmp, teste: roteador}
+    relabel_configs:
+      - source_labels: [modulo]
+        target_label: __param_module
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__address__]
+        target_label: instance
+      - target_label: __address__
+        replacement: '172.20.20.30:9115'

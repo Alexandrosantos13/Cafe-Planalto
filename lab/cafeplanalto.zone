@@ -1,0 +1,22 @@
+$ORIGIN cafeplanalto.lab.
+$TTL 5
+@ IN SOA dns hostmaster 1 60 60 600 5
+@ IN NS dns
+dns IN A 172.20.10.10
+web IN A 172.20.10.20
+loja IN A 172.20.10.20
+api IN A 172.20.10.21
+db IN A 172.20.10.22
+r-matriz IN A 10.0.0.1
+r-filial IN A 10.0.0.2
+zabbix-server IN A 172.20.99.10
+zabbix-web IN A 172.20.99.11
+zabbix-db IN A 172.20.99.12
+prometheus IN A 172.20.99.20
+alertmanager IN A 172.20.99.21
+grafana IN A 172.20.99.22
+loki IN A 172.20.99.23
+alloy IN A 172.20.99.24
+cadvisor IN A 172.20.99.25
+cliente-carga IN A 172.20.20.20
+sonda IN A 172.20.20.30
